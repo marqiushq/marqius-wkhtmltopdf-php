@@ -1,6 +1,6 @@
 # wkhtmltopdf for PHP: marqius-wkhtmltopdf for Laravel, Symfony, CakePHP and Snappy
 
-[![Packagist](https://img.shields.io/packagist/v/marqius/wkhtmltopdf)](https://packagist.org/packages/marqius/wkhtmltopdf) [![PHP](https://img.shields.io/packagist/dependency-v/marqius/wkhtmltopdf/php)](https://packagist.org/packages/marqius/wkhtmltopdf) [![Tested on Linux, macOS and Windows](https://github.com/marqiushq/marqius-wkhtmltopdf-php/actions/workflows/release.yml/badge.svg)](https://github.com/marqiushq/marqius-wkhtmltopdf-php/actions/workflows/release.yml)
+[![Packagist](https://img.shields.io/packagist/v/marqius/wkhtmltopdf)](https://packagist.org/packages/marqius/wkhtmltopdf) [![PHP](https://img.shields.io/packagist/dependency-v/marqius/wkhtmltopdf/php)](https://packagist.org/packages/marqius/wkhtmltopdf) [![Installs from Packagist](https://github.com/marqiushq/marqius-wkhtmltopdf-php/actions/workflows/live.yml/badge.svg)](https://github.com/marqiushq/marqius-wkhtmltopdf-php/actions/workflows/live.yml)
 
 **marqius-wkhtmltopdf is the maintained drop-in replacement for wkhtmltopdf, installed with Composer.** Install it with one command, and laravel-snappy, Snappy, KnpSnappyBundle, CakePdf and phpwkhtmltopdf turn your HTML into PDFs as before. It prints Arabic, Hebrew, Hindi, Thai, Chinese, Japanese and Korean as well as English, on Linux, Mac and Windows.
 
