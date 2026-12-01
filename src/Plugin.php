@@ -72,7 +72,7 @@ final class Plugin implements PluginInterface, EventSubscriberInterface
                 }
             );
             if ($fetched) {
-                $io->write('marqius-wkhtmltopdf is commercial software with a 30-day free trial; a free Community licence is available for personal, teaching and open-source use: https://marqius.com/licence/marqius-wkhtmltopdf');
+                $io->write('marqius-wkhtmltopdf is free for personal, teaching and open-source use with a Community licence; anything done by or for a business needs a commercial licence: https://marqius.com/licence/marqius-wkhtmltopdf');
             }
             if ($io->isVerbose()) {
                 $io->write('marqius-wkhtmltopdf: ' . $bin);

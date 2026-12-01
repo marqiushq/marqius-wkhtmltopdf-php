@@ -10,6 +10,7 @@
 - **Many languages, even on one page.** Arabic and Hebrew from right to left, Indian and Asian scripts, all as text you can search and copy.
 - **Fast.** A one-page invoice takes a few milliseconds.
 - **Tested in public.** Every version is tested with all five libraries on Linux, macOS and Windows before it is published.
+- **Checked downloads.** The package pins the SHA-256 of every build, and GitHub's signed provenance shows where each was built. [How to check](#where-does-the-program-come-from).
 
 ## Make your first PDF in two minutes
 
@@ -96,6 +97,20 @@ MARQIUS_DOWNLOAD=file:///opt/marqius-wkhtmltopdf composer install
 
 Rather not use a Composer plugin? Install the program from the [signed apt, dnf and apk repositories](https://packages.marqius.com), or copy it from the [Docker image](https://hub.docker.com/r/marqius/wkhtmltopdf) with `COPY --from=marqius/wkhtmltopdf /bin/wkhtmltopdf /usr/local/bin/wkhtmltopdf`, and give your library that path.
 
+## Is it wkhtmltopdf?
+
+No. marqius-wkhtmltopdf is an engine of its own, written in Rust, with no wkhtmltopdf, Qt or WebKit code in it. It reads wkhtmltopdf's command line, so your library and templates work unchanged. `wkhtmltopdf -V` prints `wkhtmltopdf 0.12.6 (with patched qt) (compatible; marqius-wkhtmltopdf 0.12.18)` because Odoo reads that line.
+
+## Is it safe with HTML I don't control?
+
+Treat it as you would a browser, with these defaults on your side:
+
+- **Local files are blocked**, as in wkhtmltopdf 0.12.6. Open a folder with `--allow` only for your own pictures and stylesheets, and never pass `--enable-local-file-access` with HTML you don't control.
+- **Page scripts run inside the program**, with no `fetch` or `XMLHttpRequest`, so they can't read files or what other services answer.
+- **What a page names is fetched** (pictures, stylesheets, fonts, script files), as wkhtmltopdf fetches it. Run the program where it can't reach your internal services.
+
+To report a security problem, write to hello@marqius.com.
+
 ## How do I use wkhtmltopdf in Laravel?
 
 Install the package. That's all: laravel-snappy finds marqius-wkhtmltopdf by itself, and you make PDFs as before:
@@ -173,14 +188,6 @@ Pictures work the same way: `new Knp\Snappy\Image(Marqius\Wkhtmltopdf\Binary::im
 <!-- example: phpwkhtmltopdf -->
 ```php
 $pdf = new mikehaertl\wkhtmlto\Pdf(['binary' => Marqius\Wkhtmltopdf\Binary::path()]);
-$pdf->addPage('<html><h1>Invoice 42</h1></html>')->saveAs('invoice.pdf');
-```
-
-**On Windows, until marqius-wkhtmltopdf 0.12.14,** give phpwkhtmltopdf its `useExec` option, as below. With phpwkhtmltopdf's default settings on Windows, the program stops before it writes the PDF.
-
-<!-- example: phpwkhtmltopdf windows -->
-```php
-$pdf = new mikehaertl\wkhtmlto\Pdf(['binary' => Marqius\Wkhtmltopdf\Binary::path(), 'commandOptions' => ['useExec' => true]]);
 $pdf->addPage('<html><h1>Invoice 42</h1></html>')->saveAs('invoice.pdf');
 ```
 
@@ -287,17 +294,13 @@ It runs on:
 
 The package fetches the right program for each. It needs no X server, Qt or system libraries. In a slim or Alpine image without fonts, the program says so and prints the one line that installs them.
 
-## Is marqius-wkhtmltopdf free?
+## Licence
 
-You can try it free for 30 days. Personal, teaching and open-source use is free with a [Community licence](https://marqius.com/wkhtmltopdf-buy/#community): sign in with Google and your free key is waiting in your account.
-
-Anything done by or for a business, including internal tools and client work, needs a paid plan once the trial ends. [See the plans and prices](https://marqius.com/licence/marqius-wkhtmltopdf).
-
-Your PDFs never stop. Without a licence after the trial, each page carries one line, "Prepared by Marqius, Purchase Licence". [Licence terms](https://marqius.com/wkhtmltopdf/licence-agreement/)
-
-## How do I add my licence key?
-
-Set the `MARQIUS_LICENCE` environment variable to your licence; that is the way for containers and CI. Or save it as `licence.txt` and run `vendor/bin/marqius-wkhtmltopdf licence add licence.txt`. `vendor/bin/marqius-wkhtmltopdf licence` shows the trial's days left, or the licence in force.
+marqius-wkhtmltopdf has two licences.
+- **Personal, teaching and open-source use** is free with a Community licence.
+- **Anything done by or for a business** needs a commercial licence.
+  [See the plans](https://marqius.com/wkhtmltopdf-buy/).
+- **To use a licence,** set the environment variable `MARQIUS_LICENCE` to the licence, or to the path of a file that holds it.
 
 ## Do these libraries pass their own tests?
 

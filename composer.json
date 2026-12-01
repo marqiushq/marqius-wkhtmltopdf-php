@@ -1,6 +1,6 @@
 {
     "name": "marqius/wkhtmltopdf",
-    "description": "The maintained drop-in replacement for wkhtmltopdf, for Snappy, laravel-snappy, phpwkhtmltopdf, KnpSnappyBundle and CakePdf. Prints Arabic, Hebrew, Hindi, Thai, Chinese, Japanese and Korean. Commercial, 30-day trial, free Community licence available.",
+    "description": "The maintained drop-in replacement for wkhtmltopdf, for Snappy, laravel-snappy, phpwkhtmltopdf, KnpSnappyBundle and CakePdf. Prints Arabic, Hebrew, Hindi, Thai, Chinese, Japanese and Korean. Commercial; free Community licence for personal and open-source projects.",
     "type": "composer-plugin",
     "keywords": ["wkhtmltopdf", "wkhtmltoimage", "pdf", "html-to-pdf", "snappy", "laravel-snappy", "laravel", "symfony", "cakephp", "phpwkhtmltopdf", "knp-snappy-bundle", "cakepdf", "invoice", "rtl", "arabic", "hebrew", "hindi", "thai", "chinese", "japanese", "korean", "cjk", "unicode"],
     "homepage": "https://marqius.com/wkhtmltopdf/",

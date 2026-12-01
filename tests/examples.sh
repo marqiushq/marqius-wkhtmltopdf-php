@@ -5,10 +5,10 @@
 #   tests/examples.sh WORK [LIBRARY ...]
 #
 # LIBRARY is quickstart (the README's first three steps, in an empty folder), snappy, image,
-# phpwkhtmltopdf, phpwkhtmltopdf-windows, cakepdf, laravel-snappy (no setting at all),
+# phpwkhtmltopdf, cakepdf, laravel-snappy (no setting at all),
 # laravel-snappy-config (the README's line in config/snappy.php), knpsnappybundle,
 # knpsnappybundle-php or languages (the README's eight-language invoice, after its fonts line on
-# Debian and Ubuntu); all but phpwkhtmltopdf-windows by default. With several, each runs on its
+# Debian and Ubuntu); all of them by default. With several, each runs on its
 # own, and all are reported before the script fails. PLUGIN=allow (the default) lets Composer run the package's plugin,
 # which fetches the program while Composer installs; PLUGIN=prompt answers Composer's trust
 # question with y; PLUGIN=off leaves the plugin blocked, so the program is fetched on first use.
@@ -177,13 +177,6 @@ foreach (["array", "cmd.exe"] as $form) {
 PHP
             php why.php || true
         fi
-        check invoice.pdf %PDF-
-        ;;
-    phpwkhtmltopdf-windows)
-        # the README's Windows lines for phpwkhtmltopdf (useExec), until 0.12.14 fixes its default settings there
-        project mikehaertl/phpwkhtmltopdf
-        install_line
-        php_example "phpwkhtmltopdf windows"
         check invoice.pdf %PDF-
         ;;
     cakepdf)
