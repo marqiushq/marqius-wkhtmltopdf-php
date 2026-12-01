@@ -1,0 +1,86 @@
+# Installs marqius/wkhtmltopdf as Packagist serves it now, as this README prints it, and makes a
+# PDF with each library: on Linux (x86-64 and ARM64) and Windows, every day and by hand. This is
+# the README's badge: it says whether the published package works today. GitHub's Macs are left
+# out on purpose: GitHub often has none to give, and a run that waits for one in vain ends red
+# though nothing is wrong with the package. macOS is tested before each release instead, by the
+# release workflow (or on a Mac elsewhere when GitHub has none, as its release commit then says).
+name: Installs from Packagist
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-from-packagist
+  cancel-in-progress: false
+
+jobs:
+  live:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            libraries: quickstart snappy image phpwkhtmltopdf cakepdf laravel-snappy laravel-snappy-config knpsnappybundle knpsnappybundle-php languages
+          - runner: ubuntu-24.04-arm
+            libraries: quickstart snappy phpwkhtmltopdf cakepdf laravel-snappy languages
+          # on Windows, phpwkhtmltopdf with its useExec option, as the README says
+          - runner: windows-2025
+            libraries: quickstart snappy phpwkhtmltopdf-windows cakepdf laravel-snappy languages
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # GitHub's Ubuntu machines carry Microsoft's apt repository as well as Ubuntu's; a customer's
+      # Ubuntu has only Ubuntu's sources, so only those stay (as in the release workflow).
+      - name: Only Ubuntu's own apt sources, as on a customer's machine
+        if: runner.os == 'Linux' && runner.environment == 'github-hosted'
+        run: sudo find /etc/apt/sources.list.d -mindepth 1 -maxdepth 1 ! -type d ! -name ubuntu.sources -print -delete
+      - name: Packages earlier runs downloaded, where apt looks first
+        if: runner.os == 'Linux'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/apt-archives
+          key: apt-archives-${{ runner.arch }}-${{ github.run_id }}
+          restore-keys: apt-archives-${{ runner.arch }}-
+      - if: runner.os == 'Linux'
+        run: |
+          mkdir -p ~/apt-archives
+          n=$(find ~/apt-archives -maxdepth 1 -name '*.deb' | wc -l)
+          if [ "$n" -gt 0 ]; then sudo cp ~/apt-archives/*.deb /var/cache/apt/archives/; fi
+          echo "$n packages from earlier runs"
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: "8.4"
+          extensions: zip, intl, pdo_sqlite, fileinfo, mbstring, openssl, curl
+          tools: composer:v2
+          coverage: none
+      - name: The README's lines, as printed, from Packagist
+        run: |
+          tmp=$RUNNER_TEMP
+          if command -v cygpath >/dev/null; then tmp=$(cygpath -m "$tmp"); fi
+          tests/examples.sh "$tmp/live" ${{ matrix.libraries }}
+      - name: Keep the packages this run downloaded, for the next run
+        id: apt-keep
+        if: always() && runner.os == 'Linux'
+        run: |
+          new=0
+          for f in /var/cache/apt/archives/*.deb; do
+            [ -e "$f" ] || continue
+            [ -e ~/apt-archives/"${f##*/}" ] && continue
+            cp "$f" ~/apt-archives/ && new=$((new + 1))
+          done
+          echo "$new packages new to the cache"
+          echo "new=$new" >>"$GITHUB_OUTPUT"
+      - if: always() && runner.os == 'Linux' && steps.apt-keep.outputs.new != '' && steps.apt-keep.outputs.new != '0'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/apt-archives
+          key: apt-archives-${{ runner.arch }}-${{ github.run_id }}-${{ github.job }}-${{ strategy.job-index }}
