@@ -191,6 +191,14 @@ $pdf = new mikehaertl\wkhtmlto\Pdf(['binary' => Marqius\Wkhtmltopdf\Binary::path
 $pdf->addPage('<html><h1>Invoice 42</h1></html>')->saveAs('invoice.pdf');
 ```
 
+**On Windows,** give phpwkhtmltopdf its `useExec` option, as below. With phpwkhtmltopdf's default settings on Windows, the program stops before it writes the PDF.
+
+<!-- example: phpwkhtmltopdf windows -->
+```php
+$pdf = new mikehaertl\wkhtmlto\Pdf(['binary' => Marqius\Wkhtmltopdf\Binary::path(), 'commandOptions' => ['useExec' => true]]);
+$pdf->addPage('<html><h1>Invoice 42</h1></html>')->saveAs('invoice.pdf');
+```
+
 ## Which languages can it print?
 
 All of these, even on one page. Each one is tested on real invoices, letters and receipts, and the PDF keeps the words as text, so you can search and copy them.

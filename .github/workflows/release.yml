@@ -115,11 +115,11 @@ jobs:
           - runner: ubuntu-24.04-arm
             libraries: quickstart snappy image phpwkhtmltopdf cakepdf laravel-snappy laravel-snappy-config knpsnappybundle knpsnappybundle-php languages
           # macOS (Apple silicon): the test-macos job, so that a rehearsal can leave it out
-          # on Windows, KnpSnappyBundle is set up with the README's PHP, as the README says; phpwkhtmltopdf
-          # runs with its default settings there since 0.12.14 (before, the program stopped before it
-          # wrote the PDF, and the README gave its useExec option)
+          # on Windows, KnpSnappyBundle is set up with the README's PHP, as the README says, and
+          # phpwkhtmltopdf with its useExec option, as the README says (with its default settings there
+          # the program stops before it writes the PDF)
           - runner: windows-2025
-            libraries: quickstart snappy image cakepdf laravel-snappy laravel-snappy-config knpsnappybundle-php phpwkhtmltopdf languages
+            libraries: quickstart snappy image cakepdf laravel-snappy laravel-snappy-config knpsnappybundle-php phpwkhtmltopdf-windows languages
     runs-on: ${{ matrix.runner }}
     defaults:
       run:
@@ -278,7 +278,7 @@ jobs:
       fail-fast: false
       matrix:
         # a run by hand with macos off leaves GitHub's Mac out (the macOS checks ran on a Mac elsewhere)
-        include: ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.macos == false && '[{"runner":"ubuntu-24.04","libraries":"quickstart snappy image phpwkhtmltopdf cakepdf laravel-snappy laravel-snappy-config knpsnappybundle knpsnappybundle-php languages"},{"runner":"ubuntu-24.04-arm","libraries":"quickstart snappy phpwkhtmltopdf cakepdf laravel-snappy languages"},{"runner":"windows-2025","libraries":"quickstart snappy phpwkhtmltopdf cakepdf laravel-snappy languages"}]' || '[{"runner":"ubuntu-24.04","libraries":"quickstart snappy image phpwkhtmltopdf cakepdf laravel-snappy laravel-snappy-config knpsnappybundle knpsnappybundle-php languages"},{"runner":"ubuntu-24.04-arm","libraries":"quickstart snappy phpwkhtmltopdf cakepdf laravel-snappy languages"},{"runner":"macos-15","libraries":"quickstart snappy phpwkhtmltopdf cakepdf laravel-snappy languages"},{"runner":"windows-2025","libraries":"quickstart snappy phpwkhtmltopdf cakepdf laravel-snappy languages"}]') }}
+        include: ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.macos == false && '[{"runner":"ubuntu-24.04","libraries":"quickstart snappy image phpwkhtmltopdf cakepdf laravel-snappy laravel-snappy-config knpsnappybundle knpsnappybundle-php languages"},{"runner":"ubuntu-24.04-arm","libraries":"quickstart snappy phpwkhtmltopdf cakepdf laravel-snappy languages"},{"runner":"windows-2025","libraries":"quickstart snappy phpwkhtmltopdf-windows cakepdf laravel-snappy languages"}]' || '[{"runner":"ubuntu-24.04","libraries":"quickstart snappy image phpwkhtmltopdf cakepdf laravel-snappy laravel-snappy-config knpsnappybundle knpsnappybundle-php languages"},{"runner":"ubuntu-24.04-arm","libraries":"quickstart snappy phpwkhtmltopdf cakepdf laravel-snappy languages"},{"runner":"macos-15","libraries":"quickstart snappy phpwkhtmltopdf cakepdf laravel-snappy languages"},{"runner":"windows-2025","libraries":"quickstart snappy phpwkhtmltopdf-windows cakepdf laravel-snappy languages"}]') }}
     runs-on: ${{ matrix.runner }}
     defaults:
       run:
