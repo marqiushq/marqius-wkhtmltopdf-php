@@ -71,6 +71,31 @@ composer config allow-plugins.marqius/wkhtmltopdf true
 
 Nothing is installed under the name `wkhtmltopdf` on your system. Your library gets the program's path from `Marqius\Wkhtmltopdf\Binary::path()`, or `Binary::imagePath()` for pictures.
 
+## Where does the program come from?
+
+The package is small: PHP code and a Composer plugin. The program it runs, one file for your system, is downloaded once:
+
+- **From:** `https://marqius.com/download/marqius-wkhtmltopdf/<version>/`, into `vendor/marqius/wkhtmltopdf/build/<system>/`.
+- **When:** while Composer installs or updates the package, if you let the plugin run; otherwise the first time you make a PDF.
+- **Checked:** each release of this package carries the SHA-256 of every build, in `src/release.php`. A download that doesn't match is refused and never run.
+- **Built in the open:** the files are the ones on the [GitHub release](https://github.com/marqiushq/marqius-wkhtmltopdf/releases), built by a public workflow on GitHub's own machines, with signed build provenance. The engine's source code is not public; the provenance shows where and how each file was built.
+
+Check the program Composer downloaded with GitHub's CLI:
+
+```bash
+gh attestation verify vendor/marqius/wkhtmltopdf/build/linux-x86_64/marqius-wkhtmltopdf -R marqiushq/marqius-wkhtmltopdf
+```
+
+On other systems the folder is `linux-arm64`, `macos-arm64` or `windows-x86_64`, where the file is `marqius-wkhtmltopdf.exe`.
+
+To download from a mirror or a folder of your own, for example on a server with no internet access, set `MARQIUS_DOWNLOAD` before installing. It names the folder that holds each version's files, laid out as on marqius.com (`0.12.18/marqius-wkhtmltopdf-linux-x86_64`), and the SHA-256 check still applies:
+
+```bash
+MARQIUS_DOWNLOAD=file:///opt/marqius-wkhtmltopdf composer install
+```
+
+Rather not use a Composer plugin? Install the program from the [signed apt, dnf and apk repositories](https://packages.marqius.com), or copy it from the [Docker image](https://hub.docker.com/r/marqius/wkhtmltopdf) with `COPY --from=marqius/wkhtmltopdf /bin/wkhtmltopdf /usr/local/bin/wkhtmltopdf`, and give your library that path.
+
 ## How do I use wkhtmltopdf in Laravel?
 
 Install the package. That's all: laravel-snappy finds marqius-wkhtmltopdf by itself, and you make PDFs as before:
